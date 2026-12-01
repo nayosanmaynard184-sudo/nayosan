@@ -2771,6 +2771,270 @@ body.modal-open {
   }
 }
 
+#ff-gate[hidden],
+#ff-protected-content[hidden] {
+  display: none !important;
+}
+
+.ff-gate-stage {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.75rem 1rem;
+}
+
+.ff-gate-card {
+  position: relative;
+  width: 100%;
+  max-width: 448px;
+  padding: 2.15rem 2.1rem 1.85rem;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-gold);
+  border-radius: 10px;
+  box-shadow: var(--shadow-card), 0 0 38px rgba(201, 164, 108, 0.08);
+  text-align: center;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.ff-gate-card::before {
+  content: '';
+  position: absolute;
+  inset: 7px;
+  border: 1px solid var(--border-line);
+  border-radius: 6px;
+  pointer-events: none;
+}
+
+[data-theme="light"] .ff-gate-card {
+  box-shadow: var(--shadow-card), 0 18px 36px rgba(90, 75, 55, 0.14);
+}
+
+.ff-gate-crest {
+  width: 50px;
+  height: 50px;
+  margin: 0 auto 0.9rem;
+  border-radius: 50%;
+  border: 1px solid var(--border-gold);
+  background: rgba(201, 164, 108, 0.09);
+  color: var(--accent-gold-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 18px var(--gold-glow);
+}
+
+[data-theme="light"] .ff-gate-crest {
+  color: var(--accent-gold);
+  background: rgba(140, 103, 56, 0.1);
+}
+
+.ff-gate-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent-gold);
+  margin-bottom: 0.35rem;
+}
+
+.ff-gate-title {
+  font-family: var(--font-serif);
+  font-size: clamp(1.7rem, 2.5vw, 2.1rem);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: 0.01em;
+  color: var(--text-main);
+  margin-bottom: 0.5rem;
+}
+
+.ff-gate-desc {
+  font-size: 0.86rem;
+  line-height: 1.48;
+  color: var(--text-muted);
+  max-width: 34ch;
+  margin: 0 auto 1.25rem;
+}
+
+.ff-gate-form {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+}
+
+.ff-gate-label {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 0.42rem;
+}
+
+.ff-gate-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.ff-gate-input {
+  width: 100%;
+  height: 44px;
+  padding: 0 2.85rem 0 0.9rem;
+  border-radius: 6px;
+  border: 1px solid var(--border-gold);
+  background: rgba(11, 13, 17, 0.72);
+  color: var(--text-main);
+  font-family: var(--font-mono);
+  font-size: 0.92rem;
+  letter-spacing: 0.08em;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+[data-theme="light"] .ff-gate-input {
+  background: rgba(255, 252, 246, 0.92);
+}
+
+.ff-gate-input::placeholder {
+  color: var(--text-faint);
+  letter-spacing: 0.03em;
+}
+
+.ff-gate-input:focus {
+  outline: none;
+  border-color: var(--accent-gold-light);
+  box-shadow: 0 0 0 3px var(--gold-glow);
+}
+
+.ff-gate-card.has-error .ff-gate-input {
+  border-color: #e06c6c;
+}
+
+.ff-gate-visibility-btn {
+  position: absolute;
+  right: 0.45rem;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.ff-gate-visibility-btn:hover,
+.ff-gate-visibility-btn:focus-visible {
+  color: var(--accent-gold-light);
+  background: rgba(201, 164, 108, 0.12);
+}
+
+.ff-gate-visibility-btn:focus-visible {
+  outline: 2px solid var(--accent-gold-light);
+  outline-offset: 1px;
+}
+
+.ff-gate-visibility-btn .ff-eye-closed {
+  display: none;
+}
+
+.ff-gate-visibility-btn.is-visible .ff-eye-open {
+  display: none;
+}
+
+.ff-gate-visibility-btn.is-visible .ff-eye-closed {
+  display: block;
+}
+
+.ff-gate-error {
+  min-height: 1.25rem;
+  margin: 0.45rem 0 0.7rem;
+  font-size: 0.78rem;
+  line-height: 1.3;
+  color: #f28b82;
+}
+
+[data-theme="light"] .ff-gate-error {
+  color: #b42318;
+}
+
+.ff-gate-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.65rem;
+}
+
+.ff-gate-submit-btn,
+.ff-gate-return-btn {
+  height: 40px;
+  border-radius: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.18s ease, box-shadow 0.2s ease;
+}
+
+.ff-gate-submit-btn {
+  padding: 0 1.1rem;
+  border: 1px solid var(--accent-gold);
+  background: var(--accent-gold);
+  color: var(--gold-btn-text);
+}
+
+.ff-gate-submit-btn:hover,
+.ff-gate-submit-btn:focus-visible {
+  background: var(--accent-gold-light);
+  border-color: var(--accent-gold-light);
+  box-shadow: 0 4px 16px var(--gold-glow);
+  transform: translateY(-1px);
+}
+
+.ff-gate-return-btn {
+  padding: 0 1rem;
+  border: 1px solid var(--border-gold);
+  background: transparent;
+  color: var(--text-muted);
+}
+
+.ff-gate-return-btn:hover,
+.ff-gate-return-btn:focus-visible {
+  color: var(--text-main);
+  border-color: var(--accent-gold);
+  background: rgba(201, 164, 108, 0.08);
+}
+
+.ff-gate-submit-btn:focus-visible,
+.ff-gate-return-btn:focus-visible {
+  outline: 2px solid var(--accent-gold-light);
+  outline-offset: 2px;
+}
+
+@keyframes ffGateShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-7px); }
+  40% { transform: translateX(7px); }
+  60% { transform: translateX(-5px); }
+  80% { transform: translateX(5px); }
+}
+
+.ff-gate-card.is-shaking {
+  animation: ffGateShake 0.34s ease;
+}
+
 .ff-container {
   width: 100%;
   height: 100%;
@@ -4638,6 +4902,29 @@ body.modal-open {
     min-height: 44px;
   }
 
+  .ff-gate-stage {
+    padding: 0.4rem 0.25rem;
+  }
+
+  .ff-gate-card {
+    padding: 1.45rem 1.2rem 1.3rem;
+  }
+
+  .ff-gate-crest {
+    width: 42px;
+    height: 42px;
+    margin-bottom: 0.65rem;
+  }
+
+  .ff-gate-desc {
+    font-size: 0.8rem;
+    margin-bottom: 0.95rem;
+  }
+
+  .ff-gate-actions {
+    grid-template-columns: 1fr;
+  }
+
   /* Compact Mobile Footer */
   .footer-bar {
     display: flex;
@@ -4702,7 +4989,8 @@ body.modal-open {
   .portrait-lightbox-overlay,
   .portrait-lightbox-panel,
   .portrait-zoom-hint,
-  .ff-slide {
+  .ff-slide,
+  .ff-gate-card.is-shaking {
     transition: none !important;
     animation: none !important;
     transform: none !important;

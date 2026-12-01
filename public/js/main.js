@@ -7,7 +7,7 @@
  * - Previous / Continue directional buttons & 01 / 02 / 03 / 04 numbered page indicators
  * - Keyboard navigation (Left / Right Arrow keys clamped to the 4 pages)
  * - Personal Info section filter (Personal Profile / More About Me / Skills & Knowledge)
- * - Automatic Friends slideshow gallery on Family and Friends
+ * - Temporary passcode protection (RYZEN7) & automatic Friends slideshow on Family and Friends
  * - Theme management (Dark / Light with localStorage persistence)
  * - Ambient floating dust particles canvas (#dust-canvas)
  */
@@ -24,6 +24,8 @@
     friends: 'family-friends',
   };
   let currentSectionIndex = 0;
+  let lastPublicSection = 'home';
+  let syncFamilyGateView = null;
   let syncFriendsSlideshowPlayback = null;
 
   // DOM Elements
@@ -43,6 +45,10 @@
     const sectionId = SECTION_ALIASES[rawSectionId] || rawSectionId;
     const index = SECTIONS.indexOf(sectionId);
     if (index === -1) return;
+
+    if (sectionId !== 'family-friends') {
+      lastPublicSection = sectionId;
+    }
 
     currentSectionIndex = index;
 
@@ -100,6 +106,10 @@
     // Update Hash without jumping
     if (updateHash && window.location.hash !== `#${sectionId}`) {
       history.pushState(null, '', `#${sectionId}`);
+    }
+
+    if (typeof syncFamilyGateView === 'function') {
+      syncFamilyGateView(sectionId === 'family-friends');
     }
 
     if (typeof syncFriendsSlideshowPlayback === 'function') {
@@ -689,9 +699,142 @@
   }
 
   // ==========================================
-  // 5. Page 04: Family and Friends Automatic Slideshow
+  // 5. Page 04: Temporary Passcode Gate & Friends Automatic Slideshow
   // ==========================================
   const familyViewEl = document.getElementById('view-family-friends');
+  const FF_PASSCODE = 'RYZEN7';
+  const FF_SESSION_KEY = 'maynard_ff_unlocked';
+
+  const ffGateEl = document.getElementById('ff-gate');
+  const ffGateCardEl = document.getElementById('ff-gate-card');
+  const ffProtectedEl = document.getElementById('ff-protected-content');
+  const ffGateFormEl = document.getElementById('ff-gate-form');
+  const ffGateInputEl = document.getElementById('ff-gate-input');
+  const ffGateToggleBtn = document.getElementById('ff-gate-toggle');
+  const ffGateErrorEl = document.getElementById('ff-gate-error');
+  const ffGateReturnBtn = document.getElementById('ff-gate-return');
+
+  function readFamilySessionUnlock() {
+    try {
+      return window.sessionStorage && window.sessionStorage.getItem(FF_SESSION_KEY) === '1';
+    } catch (_err) {
+      return false;
+    }
+  }
+
+  function writeFamilySessionUnlock() {
+    try {
+      if (window.sessionStorage) {
+        window.sessionStorage.setItem(FF_SESSION_KEY, '1');
+      }
+    } catch (_err) {
+      // Ignore storage errors in restricted contexts
+    }
+  }
+
+  let ffMemoryUnlocked = readFamilySessionUnlock();
+
+  function isFamilyPageUnlocked() {
+    return ffMemoryUnlocked;
+  }
+
+  function setPasscodeVisibility(showPlaintext) {
+    if (!ffGateInputEl || !ffGateToggleBtn) return;
+    ffGateInputEl.type = showPlaintext ? 'text' : 'password';
+    ffGateToggleBtn.classList.toggle('is-visible', showPlaintext);
+    ffGateToggleBtn.setAttribute('aria-pressed', showPlaintext ? 'true' : 'false');
+    ffGateToggleBtn.setAttribute('aria-label', showPlaintext ? 'Hide passcode' : 'Show passcode');
+  }
+
+  function clearGateError() {
+    if (ffGateErrorEl) ffGateErrorEl.textContent = '';
+    if (ffGateCardEl) ffGateCardEl.classList.remove('has-error', 'is-shaking');
+  }
+
+  function showGateError(message) {
+    if (ffGateErrorEl) ffGateErrorEl.textContent = message;
+    if (ffGateCardEl) {
+      ffGateCardEl.classList.add('has-error');
+      ffGateCardEl.classList.remove('is-shaking');
+      void ffGateCardEl.offsetWidth;
+      ffGateCardEl.classList.add('is-shaking');
+    }
+  }
+
+  function applyFamilyGateState(shouldFocusInput = false) {
+    const unlocked = isFamilyPageUnlocked();
+    if (ffGateEl) {
+      ffGateEl.hidden = unlocked;
+      ffGateEl.setAttribute('aria-hidden', unlocked ? 'true' : 'false');
+    }
+    if (ffProtectedEl) {
+      ffProtectedEl.hidden = !unlocked;
+      ffProtectedEl.setAttribute('aria-hidden', unlocked ? 'false' : 'true');
+    }
+
+    if (!unlocked) {
+      stopFriendsSlideshowTimer();
+      if (shouldFocusInput && ffGateInputEl) {
+        clearGateError();
+        setPasscodeVisibility(false);
+        window.setTimeout(() => {
+          if (isFamilyPageActive() && !isFamilyPageUnlocked() && typeof ffGateInputEl.focus === 'function') {
+            ffGateInputEl.focus();
+          }
+        }, 40);
+      }
+    }
+  }
+
+  syncFamilyGateView = applyFamilyGateState;
+
+  if (ffGateToggleBtn) {
+    ffGateToggleBtn.addEventListener('click', () => {
+      const nextVisible = ffGateInputEl ? ffGateInputEl.type === 'password' : false;
+      setPasscodeVisibility(nextVisible);
+      if (ffGateInputEl && typeof ffGateInputEl.focus === 'function') {
+        ffGateInputEl.focus();
+      }
+    });
+  }
+
+  if (ffGateInputEl) {
+    ffGateInputEl.addEventListener('input', () => {
+      if (ffGateErrorEl && ffGateErrorEl.textContent) {
+        clearGateError();
+      }
+    });
+  }
+
+  if (ffGateReturnBtn) {
+    ffGateReturnBtn.addEventListener('click', () => {
+      clearGateError();
+      setPasscodeVisibility(false);
+      showSection(lastPublicSection || 'home');
+    });
+  }
+
+  if (ffGateFormEl) {
+    ffGateFormEl.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const entered = ffGateInputEl ? ffGateInputEl.value : '';
+      if (entered === FF_PASSCODE) {
+        ffMemoryUnlocked = true;
+        writeFamilySessionUnlock();
+        clearGateError();
+        if (ffGateInputEl) ffGateInputEl.value = '';
+        setPasscodeVisibility(false);
+        applyFamilyGateState(false);
+        updateSlideshowPlaybackState();
+      } else {
+        showGateError('Incorrect passcode. Please try again.');
+        if (ffGateInputEl) {
+          if (typeof ffGateInputEl.focus === 'function') ffGateInputEl.focus();
+          if (typeof ffGateInputEl.select === 'function') ffGateInputEl.select();
+        }
+      }
+    });
+  }
 
   const FRIENDS_SLIDES = [
     {
@@ -786,7 +929,7 @@
   function updateSlideshowPlaybackState() {
     if (!slideshowEl) return;
 
-    const isPageActive = isFamilyPageActive();
+    const isPageActive = isFamilyPageActive() && isFamilyPageUnlocked();
     if (!isPageActive) {
       isSlideshowHovered = false;
       isSlideshowFocused = false;
@@ -885,7 +1028,8 @@
     renderFriendsSlide(0);
   }
 
-  // Initialize route on load
+  // Initialize route & passcode gate on load
   initRoute();
+  applyFamilyGateState(false);
   updateSlideshowPlaybackState();
 })();

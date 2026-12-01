@@ -1001,7 +1001,69 @@
              PAGE 04: FAMILY AND FRIENDS
              ============================================================ -->
         <section class="section-view" id="view-family-friends" aria-label="Family and Friends Section">
-          <div class="ff-container">
+          <!-- Temporary Passcode Gate for Private Memories -->
+          <div class="ff-gate-stage" id="ff-gate">
+            <div class="ff-gate-card" id="ff-gate-card" role="region" aria-labelledby="ff-gate-title">
+              <div class="ff-gate-crest" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="4" y="11" width="16" height="9" rx="2"/>
+                  <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+                  <circle cx="12" cy="15.5" r="1.15" fill="currentColor" stroke="none"/>
+                </svg>
+              </div>
+              <span class="ff-gate-kicker"><span aria-hidden="true">✦</span> PROTECTED ARCHIVE · 04</span>
+              <h2 class="ff-gate-title" id="ff-gate-title">Private Memories</h2>
+              <p class="ff-gate-desc">
+                This page contains personal memories. Please enter the passcode to continue.
+              </p>
+
+              <form class="ff-gate-form" id="ff-gate-form" novalidate>
+                <label class="ff-gate-label" for="ff-gate-input">Access Passcode</label>
+                <div class="ff-gate-input-wrap">
+                  <input
+                    type="password"
+                    id="ff-gate-input"
+                    class="ff-gate-input"
+                    autocomplete="off"
+                    spellcheck="false"
+                    placeholder="Enter passcode"
+                    aria-describedby="ff-gate-error"
+                  >
+                  <button
+                    type="button"
+                    id="ff-gate-toggle"
+                    class="ff-gate-visibility-btn"
+                    aria-label="Show passcode"
+                    aria-pressed="false"
+                  >
+                    <svg class="ff-eye-open" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/>
+                      <circle cx="12" cy="12" r="2.75"/>
+                    </svg>
+                    <svg class="ff-eye-closed" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M17.94 17.94A10.6 10.6 0 0 1 12 18.5C5.5 18.5 2 12 2 12a18.8 18.8 0 0 1 4.22-4.82"/>
+                      <path d="M9.9 5.74A9.8 9.8 0 0 1 12 5.5c6.5 0 10 6.5 10 6.5a18.5 18.5 0 0 1-2.66 3.55"/>
+                      <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/>
+                      <line x1="2.5" y1="2.5" x2="21.5" y2="21.5"/>
+                    </svg>
+                  </button>
+                </div>
+
+                <p class="ff-gate-error" id="ff-gate-error" role="alert" aria-live="polite"></p>
+
+                <div class="ff-gate-actions">
+                  <button type="submit" id="ff-gate-submit" class="ff-gate-submit-btn">
+                    Unlock Memories
+                  </button>
+                  <button type="button" id="ff-gate-return" class="ff-gate-return-btn">
+                    Return
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <div class="ff-container" id="ff-protected-content" hidden aria-hidden="true">
             <!-- Compact Top Header -->
             <header class="ff-head">
               <div class="ff-head-left">
